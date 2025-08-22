@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Dashboard Penjualan Angsaka Coffee</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <div class="max-w-6xl mx-auto p-4 md:p-8">
+    <header class="mb-6">
+      <h1 class="text-2xl md:text-3xl font-bold">📊 Dashboard Penjualan — Angsaka Coffee</h1>
+      <p class="text-sm text-gray-600">Versi statis (single HTML). Edit parameter di bawah untuk presentasi.</p>
+    </header>
+
+    <!-- Controls -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">🎯 Target & Kalender</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-sm">Target BEP (cup/bln)
+            <input id="targetMonth" type="number" class="w-full mt-1 px-3 py-2 border rounded-xl" value="500">
+          </label>
+          <label class="text-sm">Hari di bulan ini
+            <input id="daysInMonth" type="number" class="w-full mt-1 px-3 py-2 border rounded-xl" value="31">
+          </label>
+          <label class="text-sm">Hari berjalan (tgl hari ini)
+            <input id="currentDay" type="number" class="w-full mt-1 px-3 py-2 border rounded-xl" value="22">
+          </label>
+          <label class="text-sm">OP Bulanan (Rp)
+            <input id="opMonthly" type="number" class="w-full mt-1 px-3 py-2 border rounded-xl" value="3790000">
+          </label>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button id="btnQuickFill" class="px-3 py-2 rounded-xl bg-blue-600 text-white">Quick-fill 22 hari = 229 cup</button>
+          <button id="btnReset" class="px-3 py-2 rounded-xl bg-gray-200">Reset data</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">💰 Harga, HPP & Mix Produk</h2>
+        <div class="grid grid-cols-3 gap-3 text-sm">
+          <div>
+            <p class="font-semibold mb-1">Aren</p>
+            <label>Harga
+              <input id="priceAren" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="14736">
+            </label>
+            <label>HPP
+              <input id="hppAren" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="6034">
+            </label>
+            <label>Mix %
+              <input id="mixAren" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="50">
+            </label>
+          </div>
+          <div>
+            <p class="font-semibold mb-1">Latte</p>
+            <label>Harga
+              <input id="priceLatte" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="12960">
+            </label>
+            <label>HPP
+              <input id="hppLatte" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="4850">
+            </label>
+            <label>Mix %
+              <input id="mixLatte" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="30">
+            </label>
+          </div>
+          <div>
+            <p class="font-semibold mb-1">Americano</p>
+            <label>Harga
+              <input id="priceAmer" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="9855">
+            </label>
+            <label>HPP
+              <input id="hppAmer" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="2780">
+            </label>
+            <label>Mix %
+              <input id="mixAmer" type="number" class="w-full mt-1 px-2 py-1 border rounded-lg" value="20">
+            </label>
+          </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">*Mix % = komposisi penjualan per menu. Total harus 100%.</p>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-2xl shadow p-5">
+        <p class="text-gray-500 text-sm">Total Terjual</p>
+        <p id="kpiTotal" class="text-2xl font-bold">0 cup</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5">
+        <p class="text-gray-500 text-sm">Progress Target</p>
+        <div class="w-full bg-gray-200 rounded-full h-3 mt-1">
+          <div id="progressBar" class="bg-blue-600 h-3 rounded-full" style="width:0%"></div>
+        </div>
+        <p id="kpiProgress" class="text-sm mt-1 font-semibold">0%</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5">
+        <p class="text-gray-500 text-sm">BEP (cup/bln) — berdasarkan mix</p>
+        <p id="kpiBEP" class="text-2xl font-bold">-</p>
+        <p id="kpiContrib" class="text-xs text-gray-500">Contrib/cup: -</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-5">
+        <p class="text-gray-500 text-sm">Estimasi Laba Bulan Ini</p>
+        <p id="kpiProfit" class="text-2xl font-bold">Rp0</p>
+        <p id="kpiDailyNeed" class="text-xs text-gray-500">Butuh 0 cup/hari untuk capai target</p>
+      </div>
+    </section>
+
+    <!-- Chart & Table -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl shadow p-4 md:col-span-2">
+        <h2 class="font-semibold mb-3">📈 Penjualan Harian</h2>
+        <canvas id="salesChart" height="140"></canvas>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="font-semibold mb-3">🥤 Mix Produk</h2>
+        <canvas id="mixChart" height="140"></canvas>
+      </div>
+    </section>
+
+    <!-- Editable table -->
+    <section class="bg-white rounded-2xl shadow p-4 mt-6">
+      <h2 class="font-semibold mb-3">✍️ Input Penjualan per Hari</h2>
+      <p class="text-xs text-gray-500 mb-2">Edit angka di kolom \"Cup\". Data otomatis tersimpan di memori browser (localStorage).</p>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-500 border-b">
+              <th class="py-2 pr-3">Hari</th>
+              <th class="py-2 pr-3">Cup</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-xs text-gray-400 mt-6">© Angsaka Coffee Dashboard</footer>
+  </div>
+
+<script>
+// ---------- State ----------
+const daysInMonthEl = document.getElementById('daysInMonth');
+const currentDayEl  = document.getElementById('currentDay');
+const targetMonthEl = document.getElementById('targetMonth');
+const opMonthlyEl   = document.getElementById('opMonthly');
+
+const priceAren = document.getElementById('priceAren');
+const hppAren   = document.getElementById('hppAren');
+const mixAren   = document.getElementById('mixAren');
+
+const priceLatte = document.getElementById('priceLatte');
+const hppLatte   = document.getElementById('hppLatte');
+const mixLatte   = document.getElementById('mixLatte');
+
+const priceAmer = document.getElementById('priceAmer');
+const hppAmer   = document.getElementById('hppAmer');
+const mixAmer   = document.getElementById('mixAmer');
+
+const btnQuickFill = document.getElementById('btnQuickFill');
+const btnReset = document.getElementById('btnReset');
+
+const kpiTotal = document.getElementById('kpiTotal');
+const kpiProgress = document.getElementById('kpiProgress');
+const progressBar = document.getElementById('progressBar');
+const kpiBEP = document.getElementById('kpiBEP');
+const kpiContrib = document.getElementById('kpiContrib');
+const kpiProfit = document.getElementById('kpiProfit');
+const kpiDailyNeed = document.getElementById('kpiDailyNeed');
+
+// Sales data init
+let sales = JSON.parse(localStorage.getItem('angsaka_sales') || '[]');
+if (!sales.length) {
+  const n = parseInt(daysInMonthEl.value,10);
+  sales = Array.from({length:n}, (_,i)=>0);
+}
+
+// ---------- Table Render ----------
+const tableBody = document.getElementById('tableBody');
+function renderTable() {
+  tableBody.innerHTML='';
+  sales.forEach((v, idx)=>{
+    const tr = document.createElement('tr');
+    tr.className = 'border-b hover:bg-gray-50';
+    tr.innerHTML = `
+      <td class="py-1 pr-3">Hari ${idx+1}</td>
+      <td class="py-1 pr-3">
+        <input type="number" value="${v}" min="0" class="w-28 px-2 py-1 border rounded-lg" data-idx="${idx}" />
+      </td>
+    `;
+    tableBody.appendChild(tr);
+  });
+  // attach listeners
+  tableBody.querySelectorAll('input[type=number]').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const i = parseInt(e.target.getAttribute('data-idx'),10);
+      sales[i] = parseInt(e.target.value || '0',10);
+      persist();
+      updateAll();
+    });
+  });
+}
+
+// ---------- Charts ----------
+let salesChart, mixChart;
+function initCharts() {
+  const ctxSales = document.getElementById('salesChart').getContext('2d');
+  salesChart = new Chart(ctxSales, {
+    type: 'line',
+    data: {
+      labels: sales.map((_,i)=>i+1),
+      datasets: [{
+        label: 'Cup',
+        data: sales,
+        borderWidth: 3,
+        tension: .3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+  const ctxMix = document.getElementById('mixChart').getContext('2d');
+  mixChart = new Chart(ctxMix, {
+    type: 'doughnut',
+    data: {
+      labels: ['Aren','Latte','Americano'],
+      datasets: [{
+        data: [parseFloat(mixAren.value), parseFloat(mixLatte.value), parseFloat(mixAmer.value)]
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+
+function updateCharts() {
+  salesChart.data.labels = sales.map((_,i)=>i+1);
+  salesChart.data.datasets[0].data = sales;
+  salesChart.update();
+
+  mixChart.data.datasets[0].data = [parseFloat(mixAren.value), parseFloat(mixLatte.value), parseFloat(mixAmer.value)];
+  mixChart.update();
+}
+
+// ---------- Calculations ----------
+function formatRupiah(n){
+  return 'Rp' + (Math.round(n)).toLocaleString('id-ID');
+}
+function persist(){
+  localStorage.setItem('angsaka_sales', JSON.stringify(sales));
+}
+
+function calc() {
+  const total = sales.reduce((a,b)=>a+b,0);
+  const target = parseInt(targetMonthEl.value||'0',10);
+  const daysInMonth = parseInt(daysInMonthEl.value||'30',10);
+  const currentDay = parseInt(currentDayEl.value||'1',10);
+  const daysLeft = Math.max(0, daysInMonth - currentDay);
+  const op = parseFloat(opMonthlyEl.value||'0');
+
+  // Weighted contribution per cup from mix
+  const mixes = [parseFloat(mixAren.value||'0'), parseFloat(mixLatte.value||'0'), parseFloat(mixAmer.value||'0')];
+  const sumMix = mixes.reduce((a,b)=>a+b,0) || 1;
+  const wA = mixes[0]/sumMix, wL = mixes[1]/sumMix, wM = mixes[2]/sumMix;
+
+  const contribA = parseFloat(priceAren.value) - parseFloat(hppAren.value);
+  const contribL = parseFloat(priceLatte.value) - parseFloat(hppLatte.value);
+  const contribM = parseFloat(priceAmer.value) - parseFloat(hppAmer.value);
+
+  const contribWeighted = (wA*contribA) + (wL*contribL) + (wM*contribM);
+
+  const bep = contribWeighted > 0 ? Math.ceil(op / contribWeighted) : 0;
+  const profit = (total * contribWeighted) - op;
+  const progress = target > 0 ? (total/target)*100 : 0;
+  const needPerDay = daysLeft>0 ? Math.max(0, Math.ceil((target - total)/daysLeft)) : 0;
+
+  return { total, target, progress, bep, contribWeighted, profit, needPerDay };
+}
+
+function updateKPIs() {
+  const { total, target, progress, bep, contribWeighted, profit, needPerDay } = calc();
+  kpiTotal.textContent = total + ' cup';
+  kpiProgress.textContent = progress.toFixed(1) + '%';
+  progressBar.style.width = Math.min(100, progress).toFixed(1) + '%';
+  kpiBEP.textContent = bep + ' cup';
+  kpiContrib.textContent = 'Contrib/cup (berat): ' + formatRupiah(contribWeighted);
+  kpiProfit.textContent = formatRupiah(profit);
+  kpiDailyNeed.textContent = 'Butuh ' + needPerDay + ' cup/hari untuk capai target';
+}
+
+// ---------- Quick actions ----------
+btnQuickFill.addEventListener('click', ()=>{
+  const d = parseInt(currentDayEl.value,10) || 22;
+  const total = 229;
+  const base = Math.floor(total/d);
+  const rem = total - (base*d);
+  for(let i=0;i<d;i++){ sales[i]=base + (i<rem?1:0); }
+  for(let i=d;i<sales.length;i++){ sales[i]=0; }
+  persist(); renderTable(); updateAll();
+});
+btnReset.addEventListener('click', ()=>{
+  sales = Array.from({length: parseInt(daysInMonthEl.value,10)}, ()=>0);
+  persist(); renderTable(); updateAll();
+});
+
+// Listeners for inputs
+document.querySelectorAll('input').forEach(inp=>{
+  inp.addEventListener('input', ()=>{ updateAll(); });
+});
+
+function updateAll(){
+  updateCharts();
+  updateKPIs();
+}
+
+renderTable();
+initCharts();
+updateAll();
+</script>
+</body>
+</html>
